@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "vectors, ground or trees"
+        description: "vectors, ground, trees or late (aspen gold and winter snow)"
         default: "vectors"
 
 permissions:
@@ -100,3 +100,21 @@ jobs:
           git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
           git add -A && git commit -q -m "crest trees (run ${GITHUB_RUN_ID})"
           git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-trees
+
+  late:
+    if: ${{ inputs.what == 'late' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q rasterio numpy requests pillow shapely pystac-client planetary-computer
+      - run: python -u crest/ground.py late
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p /tmp/f && cp out/* /tmp/f && cd /tmp/f && git init -q -b crest-late
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest late seasons (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-late

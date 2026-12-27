@@ -89,10 +89,10 @@ def near(k, n):
         box = (x, y, x + 2000, y + 2000); z, T, u = heights(box, 1.); save_h(z, T, f'n_{x}_{y}_h', .02, u); naip(box, 1., f'n_{x}_{y}_c')
 
 
-def s2(box, res, window, name, bands, best=1, cc=8):
+def s2(box, res, window, name, bands, best=1, cc=8, years=range(2018, 2027), ov=None):
     """clearest Sentinel-2 day in a window (month-day range), over years; reflectance as 8-bit sqrt"""
     l, b, r, t = box; w, h = int((r - l) / res), int((t - b) / res); T = from_origin(l, t, res, res); ll = transform_bounds(C.CRS, 'EPSG:4326', *box); cat = pc(); days = {}
-    for y in range(2018, 2027):
+    for y in years:
         try: its = list(cat.search(collections=['sentinel-2-l2a'], bbox=ll, datetime=f'{y}-{window[0]}/{y}-{window[1]}', query={'eo:cloud_cover': {'lt': cc}}).items())
         except Exception as ex: print('s2', y, ex, flush=True); continue
         for i in its: days.setdefault(str(i.datetime.date()), []).append(i)
@@ -107,7 +107,7 @@ def s2(box, res, window, name, bands, best=1, cc=8):
         for i in sorted(days[d], key=lambda i: i.properties['eo:cloud_cover']):
             a = np.zeros((len(bands), h, w), 'f4')
             for q, bd in enumerate(bands):
-                with rasterio.open(i.assets[bd].href) as s: reproject(rasterio.band(s, 1), a[q], dst_transform=T, dst_crs=C.CRS, resampling=Resampling.average if res > 10 else Resampling.bilinear, src_nodata=0, dst_nodata=0, num_threads=2)
+                with rasterio.open(i.assets[bd].href, **({} if ov is None else {'overview_level': ov - (bd == 'B11')})) as s: reproject(rasterio.band(s, 1), a[q], dst_transform=T, dst_crs=C.CRS, resampling=Resampling.average if res > 10 else Resampling.bilinear, src_nodata=0, dst_nodata=0, num_threads=2)
             if float(i.properties.get('s2:processing_baseline', '0') or 0) >= 4: a = np.where(a > 0, np.maximum(a - 1000, 1), 0)
             new = (a.min(0) > 0) & ~have; out[:, new] = a[:, new]; have |= new
         v = np.clip(np.sqrt(np.clip(out / 10000 / 1.2, 0, 1)) * 255, 0, 255).astype('u1'); nm = f'{name}_{m}'
@@ -129,9 +129,15 @@ def wide():
     s2(C.WIDE, res, ('07-10', '08-25'), 'wide_summer', ['B04', 'B03', 'B02'], best=2, cc=3)
 
 
+def late():
+    six = ['B04', 'B03', 'B02', 'B08', 'B11']
+    s2(C.CORE, 10., ('10-09', '10-19'), 'gold', six, best=3, cc=4)
+    s2(C.WIDE, 40., ('02-17', '02-17'), 'wide_winter', six, cc=60, years=[2022], ov=1); s2(C.WIDE, 40., ('10-14', '10-14'), 'wide_gold', six, cc=60, years=[2024], ov=1)
+
+
 def seasons():
     six = ['B04', 'B03', 'B02', 'B08', 'B11']
     s2(C.CORE, 10., ('07-20', '08-20'), 'summer', six, best=1, cc=3); s2(C.CORE, 10., ('09-24', '10-14'), 'fall', six, best=3, cc=6); s2(C.CORE, 10., ('02-01', '03-20'), 'winter', six, best=2, cc=6)
 
 
-a = sys.argv; {'core': lambda: core(int(a[2])), 'near': lambda: near(int(a[2]), int(a[3])), 'wide': wide, 'seasons': seasons}[a[1]]()
+a = sys.argv; {'core': lambda: core(int(a[2])), 'near': lambda: near(int(a[2]), int(a[3])), 'wide': wide, 'seasons': seasons, 'late': late}[a[1]]()
