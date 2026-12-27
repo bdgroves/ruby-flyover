@@ -1,0 +1,53 @@
+name: Film the Ruby Crest
+
+# Films the live page (branch: live) frame by frame on many machines at once, then puts each shot together.
+# The shots land on the side branch crest-film. The camera list is at the top of crest/film/film.js.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: {ref: live, path: live}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm i --no-save playwright@1.63 && npx playwright install --with-deps chromium
+      - run: node crest/film/film.js live frames ${{ matrix.shard }} 19
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.shard }}", path: frames/, retention-days: 5, compression-level: 0}
+
+  shots:
+    needs: frames
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "frames-*", merge-multiple: true, path: f}
+      - name: Put the shots together
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null; mkdir -p out; ls f/*.jpg | wc -l; cat f/log-*.jsonl > out/log.jsonl
+          python3 - <<'P'
+          import json, subprocess
+          L = [json.loads(l) for l in open('out/log.jsonl')]; S = {}
+          for r in L: S.setdefault(r['s'], []).append(r['n'])
+          for s, n in S.items():
+              n.sort(); assert n == list(range(n[0], n[-1] + 1)), (s, 'missing frames')
+              subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-start_number', str(n[0]), '-i', 'f/%05d.jpg', '-frames:v', str(len(n)), '-vf', 'scale=1080:1350:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '11', f'out/{s}.mp4'], check=True)
+          P
+          ls -la out
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          cd out && git init -q -b crest-film && git config user.name "ruby-flyover bot" && git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest film (run ${GITHUB_RUN_ID})" && git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-film
