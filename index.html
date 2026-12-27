@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ruby Crest — Brooks Groves</title>
+<meta name="description" content="A live 3D flight along Nevada’s Ruby Crest Trail on half-meter lidar: start under the stars at Harrison Pass, run with the record holder past Overland Lake and Liberty Pass, and put the ice-age glaciers back.">
+<link rel="canonical" href="https://brooksgroves.com/ruby-flyover/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brooks Groves">
+<meta property="og:title" content="The Ruby Crest: fly Nevada’s best trail with the record holder">
+<meta property="og:description" content="A live 3D flight along Nevada’s Ruby Crest Trail on half-meter lidar: start under the stars at Harrison Pass, run with the record holder past Overland Lake and Liberty Pass, and put the ice-age glaciers back.">
+<meta property="og:url" content="https://brooksgroves.com/ruby-flyover/">
+<meta property="og:image" content="https://brooksgroves.com/ruby-flyover/og-1.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Overland Lake in the Ruby Mountains, Nevada, below pale stone slabs, with the trail drawn in orange">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://brooksgroves.com/ruby-flyover/og-1.jpg">
+<meta name="theme-color" content="#0b1622">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: the picture is everything. Controls float on it in dusk ink and shell white, with one coral accent. Single dark theme. */
+:root{color-scheme:dark;--ink:#101820;--glass:#101820b8;--shell:#f4f7f8;--soft:#ced8de;--coral:#ffb27c;--line:#ffffff2e;
+--display:"Fraunces","Palatino Linotype",Georgia,serif;--body:"Figtree","Avenir Next",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#101820;color:var(--shell);font:17px/1.45 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--coral)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl canvas{display:block;width:100%;height:100%}#gl:focus-visible{outline-offset:-4px}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#07101ac8 0,#07101a00 34%)}body[data-mode=explore] #shade{opacity:.35}
+#intro{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(20px,5vw,72px);padding-bottom:clamp(28px,8vh,90px);background:radial-gradient(ellipse 75% 95% at 0 100%,#07101ae0 0,#07101a9c 40%,#07101a33 72%,#07101a00 100%)}
+#intro h1{font:400 clamp(56px,9vw,132px)/.9 var(--display);letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+#intro p{max-width:34em;margin:0 0 24px;color:var(--soft);font-size:19px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:8px 24px;font-weight:500}.btn:hover{border-color:var(--shell)}
+.btn.go{background:var(--coral);border-color:var(--coral);color:#25140a;font-weight:600}.btn:disabled{opacity:.6;cursor:wait}
+#cap{position:fixed;left:clamp(16px,4vw,56px);bottom:176px;max-width:min(560px,calc(100vw - 32px));pointer-events:none;transition:opacity .6s}
+#cap h2{font:400 clamp(34px,4.4vw,64px)/.98 var(--display);letter-spacing:-.01em;margin:0 0 8px;text-shadow:0 2px 24px #0009}
+#cap p{margin:0;font-size:18px;text-shadow:0 1px 10px #000,0 0 3px #000a;max-width:31em}
+#cap::before{content:"";position:absolute;z-index:-1;inset:-50px -90px -60px -80px;background:radial-gradient(ellipse 50% 50% at 42% 52%,#07090cb8 0,#07090c80 45%,#07090c00 100%)}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}#labels>*{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .35s;opacity:0;visibility:hidden;text-shadow:0 0 4px #000,0 1px 8px #000;will-change:transform}
+#labels button{pointer-events:auto;background:none;border:0;padding:0 0 26px;font-weight:500;font-size:15px;min-height:44px}#labels button:hover{color:var(--coral)}
+#labels button::after,.nm::after{content:"";position:absolute;left:50%;bottom:2px;height:22px;border-left:1.5px solid var(--shell);box-shadow:0 0 4px #000}
+.nm{font-size:14px;font-weight:500;padding-bottom:24px}.nm::after{height:18px;border-color:#ffffffb0}.nm.lake{font-style:italic;color:#cfeaff}.nm.town{color:#ffd9ab;padding-bottom:20px}.who{font-size:14px;font-weight:600;padding-bottom:14px;color:#fff}
+#card,#race{position:fixed;right:clamp(12px,3vw,40px);top:84px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 220px);overflow:auto;background:#101820e8;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+#card h2,#race h2{font:400 28px/1 var(--display);margin:0 40px 10px 0}#card p,#race p{margin:0 0 10px}#race p{color:var(--soft);font-size:15px}#card button.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;background:none;font-size:22px}
+#places{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#places button{background:#ffffff14;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:3px 13px;font-size:15px}#places button[aria-pressed=true]{background:var(--coral);color:#25140a;border-color:var(--coral)}
+.rr{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #ffffff1c}.rr i{width:12px;height:12px;border-radius:50%}.rr b{display:block;font-weight:600}.rr small{color:var(--soft);font-size:13px}.rr output{font-variant-numeric:tabular-nums;font-weight:500}
+#rc{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin:4px 0 8px}#r-play{width:44px;height:44px;border-radius:50%;border:0;background:var(--shell);color:var(--ink)}#r-t{font:400 34px/1 var(--display);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--coral);width:100%;min-height:28px;margin:0}
+#home{position:fixed;left:clamp(12px,3vw,40px);top:18px;min-height:42px;display:flex;align-items:center;color:var(--shell);text-decoration:none;font-size:15px;font-weight:500;text-shadow:0 1px 8px #000,0 0 3px #000}#home:hover{color:var(--coral)}
+#top{position:fixed;right:clamp(12px,3vw,40px);top:18px;display:flex;gap:8px}#top button,#tools button{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:42px;padding:4px 16px;font-size:15px}#top button:hover,#tools button:hover{border-color:var(--shell)}#top button[aria-pressed=true],#tools button[aria-pressed=true]{background:var(--shell);color:var(--ink)}
+#modes{display:flex;gap:0;background:var(--glass);border:1px solid var(--line);border-radius:999px}#modes button{border:0;background:none}
+#tools{position:fixed;left:clamp(12px,3vw,40px);bottom:18px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;width:max-content;max-width:min(900px,calc(100vw - 24px));background:#101820d8;border:1px solid var(--line);border-radius:18px;padding:10px 16px}#tools .g{display:flex;gap:6px;align-items:center}#tools label{font-size:15px;white-space:nowrap}#tools output{font-variant-numeric:tabular-nums;font-weight:600;min-width:72px;display:inline-block;font-size:15px}#hour{width:190px}#tools button{min-height:40px;padding:3px 13px}
+#hud{position:fixed;left:clamp(12px,3vw,40px);right:clamp(12px,3vw,40px);bottom:84px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end;pointer-events:none}body[data-mode=race] #hud{bottom:20px}
+#nums{display:flex;gap:16px;align-items:baseline;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #000}#h-c{font:400 30px/1 var(--display);min-width:4.2em}#nums span{color:var(--soft);min-width:3.8em}
+#prof{width:100%;height:58px;display:block}
+#bar{position:fixed;left:clamp(12px,3vw,40px);right:clamp(12px,3vw,40px);bottom:18px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center}
+#play{width:54px;height:54px;border-radius:50%;border:0;background:var(--shell);color:var(--ink);font-size:18px}#play:hover{background:var(--coral)}
+#time{position:relative;height:44px}#time input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#track{position:absolute;left:0;right:0;top:12px;display:flex;gap:3px;height:5px;pointer-events:none}#track i{background:#ffffff4d;border-radius:3px;position:relative;overflow:hidden}#track i b{position:absolute;inset:0;background:var(--coral);transform-origin:0 0}
+#names{position:absolute;left:0;right:0;top:22px;font-size:13px;color:var(--soft);pointer-events:none;height:20px}#names span{position:absolute;white-space:nowrap}
+#time:focus-within #track{outline:3px solid var(--coral);outline-offset:5px;border-radius:3px}
+#speed{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-width:56px;height:42px}
+dialog{border:0;border-radius:14px;background:#fdf6ea;color:#1b2732;max-width:700px;width:calc(100% - 28px);max-height:86vh;padding:26px 30px;overflow:auto;color-scheme:light}dialog::backdrop{background:#07101aa8}dialog a{color:#a8431c}
+dialog h2{font:400 32px/1 var(--display);margin:0 0 12px}dialog h3{font-weight:600;font-size:18px;margin:18px 0 4px}dialog p{margin:0 0 9px}dialog .btn{background:#1b2732;color:#fff}
+@media (max-width:1360px){#names{display:none}#track{top:20px}}
+@media (max-width:760px){#home{font-size:0;padding-right:20px}#home::before{content:"←";font-size:26px}#card,#race{padding:14px 16px;font-size:16px;top:auto;max-height:36vh}#card{bottom:166px}#race{bottom:112px}#card h2,#race h2{font-size:26px;margin-bottom:6px}#places{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#places button{flex:none}#cap{bottom:158px}#cap p{font-size:16px}#speed{display:none}#bar{grid-template-columns:54px minmax(0,1fr)}#top{gap:5px}#top button{padding:4px 11px;font-size:14px}#hud{grid-template-columns:minmax(0,1fr);gap:2px;bottom:78px}#nums{gap:12px;font-size:15px}#h-c{font-size:22px}#prof{height:40px}#tools{right:12px;left:12px;padding:8px 10px;gap:6px 8px}#tools button{padding:2px 10px;font-size:14px;min-height:38px}#tools .g.w{flex:1 1 100%}#hour{width:auto;flex:1}#intro p{font-size:17px}.rr small{display:none}}
+</style>
+<div id="gl" tabindex="0" role="application" aria-label="3D view of the Ruby Mountains, Nevada" aria-describedby="keys"></div>
+<p id="keys" class="sr">Space plays or pauses. Left and right arrows skip ten seconds. Drag to look around. In Explore, arrow keys orbit and plus and minus zoom.</p>
+<div id="shade"></div>
+<section id="intro" aria-labelledby="ttl">
+  <h1 id="ttl">The Ruby Crest</h1>
+  <p>One long day on the trail along the top of Nevada’s Ruby Mountains, flown on real laser-measured ground with the real sun and stars. Start in the dark at Harrison Pass and follow the record holder’s light north.</p>
+  <div class="row"><button type="button" class="btn go" id="start" disabled>Loading the mountains…</button><button type="button" class="btn" id="start-m" disabled>Explore it yourself</button><button type="button" class="btn" id="start-r" disabled>Watch the race</button></div>
+</section>
+<div id="labels"></div>
+<div id="cap" aria-live="polite" hidden><h2 id="c-t"></h2><p id="c-p"></p></div>
+<a id="home" href="https://brooksgroves.com/">← Brooks Groves</a>
+<div id="top"><div id="modes" role="group" aria-label="View" hidden><button type="button" id="m-fly" aria-pressed="false">Fly</button><button type="button" id="m-explore" aria-pressed="false">Explore</button><button type="button" id="m-race" aria-pressed="false">Race</button></div><button type="button" id="b-sound" aria-pressed="false">Sound</button><button type="button" id="b-about">About</button></div>
+<aside id="card" hidden aria-labelledby="k-t"><button type="button" class="x" id="k-x" aria-label="Back to the flight">×</button><h2 id="k-t"></h2><div id="k-p"></div><div id="places"></div></aside>
+<aside id="race" hidden aria-labelledby="r-h"><h2 id="r-h">If they had all started at 5:33</h2><div id="rc"><button type="button" id="r-play" aria-label="Pause">❚❚</button><span id="r-t">0:00:00</span></div><label class="sr" for="r-seek">Time into the race</label><input type="range" id="r-seek" min="0" max="1000" value="0"><div id="board"></div></aside>
+<div id="tools" hidden>
+  <div class="g w"><label for="hour">Time of day</label><input type="range" id="hour" min="4" max="21" step="0.05" value="9.5"><output id="hour-o" for="hour">9:30 am</output></div>
+  <div class="g" role="group" aria-label="Season"><button type="button" id="s-summer" aria-pressed="true">August</button><button type="button" id="s-fall" aria-pressed="false">October</button><button type="button" id="s-winter" aria-pressed="false">Winter</button></div>
+  <div class="g"><button type="button" id="t-ice" aria-pressed="false">Ice age</button><button type="button" id="t-bare" aria-pressed="false">Bare ground</button></div>
+</div>
+<div id="hud" hidden><div id="nums"><b id="h-c" style="font-weight:400"></b><span id="h-m"></span><span id="h-e"></span></div><canvas id="prof" aria-hidden="true"></canvas></div>
+<div id="bar" hidden>
+  <button type="button" id="play" aria-label="Pause">❚❚</button>
+  <div id="time"><div id="track"></div><div id="names"></div><label class="sr" for="seek">Position in the flight, in seconds</label><input type="range" id="seek" min="0" max="100" step="0.5" value="0"></div>
+  <button type="button" id="speed" aria-label="Flight speed">1×</button>
+</div>
+<dialog id="about" aria-labelledby="ab">
+  <h2 id="ab" tabindex="-1" style="outline:0">About The Ruby Crest</h2>
+  <p>The Ruby Crest Trail runs along the top of the Ruby Mountains in Elko County, Nevada, from Harrison Pass to the end of the road in Lamoille Canyon. This is the whole thing, in one long August day.</p>
+  <h3>What is measured</h3>
+  <p><strong>The ground.</strong> U.S. Geological Survey lidar from 2021, with 1-meter heights along the whole trail. Where you fly low I went back to the raw laser points, about 300 million of them, and drew the ground every half meter. So most of the boulders and ledges you see up close are real ones. Heights are true, not stretched.</p>
+  <p><strong>The trees.</strong> Each one stands where the laser hit something tall and green, at the height it measured. There are about 1.8 million of them near the trail. The trees themselves are scanned and computer-grown ones standing in for the real thing, and which kind goes where is my guess from height, elevation and fall color. The low shrubs stand on dark spots in the aerial photo, close to a million of them.</p>
+  <p><strong>The picture.</strong> USDA aerial photos from August and September 2024, so most of the ground you see was photographed two weeks after the record run. Up close I took the photo’s own tree shadows back out, so the shadows you see belong to the hour on the clock. The fine grain in the rock, scree and grass comes from scans of other places.</p>
+  <p><strong>October and winter.</strong> Color and snow from Sentinel-2 satellite pictures of the same ground. October is from October 5 of 2022 and 2023, with the gold turned up a bit. The snow is what lay there on February 17, 2022.</p>
+  <p><strong>The sky.</strong> Sun, moon, planets and about 4,400 stars, placed for August 1, 2024. The big shadows come from the real skyline, the small ones from each tree and rock. The moon is drawn about three times too big, so you can see its shape.</p>
+  <p><strong>The trail.</strong> From OpenStreetMap, 36.7 miles with about 9,600 feet of climbing south to north. Signs, guidebooks and watches say anything from 33 to 43, depending mostly on where you start.</p>
+  <h3>The runners</h3>
+  <p>The times are from <a href="https://fastestknowntime.com/route/ruby-crest-trail-nv">fastestknowntime.com</a>, checked December 26, 2026. Cole Campbell’s dot follows the split times in <a href="https://fastestknowntime.com/fkt/cole-campbell-ruby-crest-trail-nv-2024-08-01">his report</a>, and the ground in between is my estimate from how steep it is. Anna Fisher’s dot uses his pacing stretched to her time, so only her finish is real. The backpacker is made up.</p>
+  <h3>What is a model</h3>
+  <p><strong>The ice.</strong> I grew the glaciers with a simple ice-flow model on today’s ground, set so the one in Lamoille Canyon ends near Thomas Canyon Campground, about six miles below Lamoille Lake. Geologists have mapped more than 130 glaciers from that time in the Rubies and the East Humboldt Range. The lake is Lake Franklin at its highest shoreline, 1,850 meters. It peaked around 17,000 years ago, a bit after the ice did.</p>
+  <p>Clouds, haze and water ripples are drawn by the page.</p>
+  <h3>Where the facts come from</h3>
+  <p>Glaciers and the lake: <a href="https://community.middlebury.edu/~jmunroe/Papers/30-Munroe_Laabs_2011_NV-fieldtrip.pdf">Munroe and Laabs, 2011</a>, and <a href="https://pubs.geoscienceworld.org/gsa/gsabulletin/article/125/3-4/322/125882/latest-pleistocene-history-of-pluvial-lake">2013</a>. The trail: the <a href="https://www.fs.usda.gov/r04/humboldt-toiyabe/recreation/trails/ruby-crest-national-recreation-trail">Forest Service</a> and <a href="https://www.nvtrailfinder.com/trails/trail/ruby-crest-national-recreation-trail">Nevada Trail Finder</a>. My earlier flight up the canyon and the geology behind it: <a href="https://brooksgroves.com/blog/ruby-flyover-post.html">Into the Rubies</a>.</p>
+  <p>This is a picture, not a map to hike by. Check water and snow with the Forest Service before you go.</p>
+  <h3>Credits</h3>
+  <p>Lidar: USGS 3D Elevation Program. Aerial photos: USDA NAIP. Satellite: Copernicus Sentinel-2. Trail, lakes and names: © OpenStreetMap contributors. Stars: d3-celestial by Olaf Frohn. Scanned conifers, rock and grass: Poly Haven. Aspens and shrubs grown with EZ-Tree by Daniel Greenheck. Drawn with three.js.</p>
+  <button type="button" class="btn" id="ab-x">Close</button>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>
