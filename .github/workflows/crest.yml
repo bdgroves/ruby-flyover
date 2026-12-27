@@ -4,11 +4,13 @@ name: Crest data
 #   vectors  trail, lakes, creeks, peaks, roads, list of 1 m lidar tiles  -> crest-vectors
 #   ground   heights and photos in 10 km strips                           -> crest-ground
 #   trees    tree tops found in the lidar point cloud                     -> crest-trees
+#   close    half-meter ground and photos where the camera flies low      -> crest-close
+#   stone    scanned rock, grass and trees from Poly Haven (CC0)          -> crest-stone
 on:
   workflow_dispatch:
     inputs:
       what:
-        description: "vectors, ground, trees or late (aspen gold and winter snow)"
+        description: "vectors, ground, trees, late (aspen gold and winter snow), close or stone"
         default: "vectors"
 
 permissions:
@@ -118,3 +120,52 @@ jobs:
           git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
           git add -A && git commit -q -m "crest late seasons (run ${GITHUB_RUN_ID})"
           git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-late
+
+  squares:
+    if: ${{ inputs.what == 'close' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: prefix-dev/setup-pixi@v0.9.0
+        with: {cache: false, locked: false}
+      - run: pixi run python -u crest/close.py ${{ matrix.shard }} 12
+      - uses: actions/upload-artifact@v4
+        with: {name: "close-${{ matrix.shard }}", path: out/, retention-days: 14, compression-level: 0}
+
+  close:
+    needs: squares
+    if: ${{ inputs.what == 'close' && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "close-*", merge-multiple: true, path: /tmp/f}
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          cd /tmp/f && du -sh . && git init -q -b crest-close && git config core.compression 0
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest close squares (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-close
+
+  stone:
+    if: ${{ inputs.what == 'stone' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: mkdir -p out && pip install -q requests && python -u crest/stone.py | tee out/stone.log
+        shell: bash
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p /tmp/f && cp -r out/* /tmp/f && cd /tmp/f && du -sh . && git init -q -b crest-stone && git config core.compression 0
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest stone (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-stone
