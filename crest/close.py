@@ -26,19 +26,19 @@ def projects(x, y):
     a, b = LL.transform([x, x + S], [y, y + S]); bx = B(a[0], b[0], a[1], b[1]); return sorted((r, -g.intersection(bx).area / bx.area, n) for r, n, g in FE if g.intersects(bx))
 def grids(name, x, y):
     p = 4; xs, ys = WM.transform([x - p, x + S + p, x - p, x + S + p], [y - p, y - p, y + S + p, y + S + p]); b = f'([{x},{x + S - .25}],[{y},{y + S - .25}])'
-    w = lambda f, how, r, inp, dim='Z', win=0: {'type': 'writers.gdal', 'filename': f, 'resolution': .5, 'output_type': how, 'radius': r, 'window_size': win, 'nodata': -9999, 'data_type': 'float32', 'bounds': b, 'dimension': dim, 'inputs': [inp]}
-    pipe = [{'type': 'readers.ept', 'filename': EPT.format(name), 'threads': 6, 'bounds': f'([{min(xs)},{max(xs)}],[{min(ys)},{max(ys)}])'}, {'type': 'filters.reprojection', 'out_srs': C.CRS, 'tag': 'all'},
-            {'type': 'filters.range', 'limits': 'Classification[2:2]', 'tag': 'gr', 'inputs': ['all']}, w('/tmp/g.tif', 'idw', .75, 'gr', win=5),
-            {'type': 'filters.range', 'limits': 'Classification![7:7],Classification![18:18],Classification![9:9]', 'tag': 'cl', 'inputs': ['all']}, w('/tmp/d.tif', 'max', .45, 'cl'),
-            {'type': 'filters.range', 'limits': 'ReturnNumber[1:1]', 'tag': 'f1', 'inputs': ['cl']}, w('/tmp/i.tif', 'mean', .6, 'f1', 'Intensity', 2)]
-    for f in 'gdi': Path(f'/tmp/{f}.tif').unlink(missing_ok=True)
-    n = pdal.Pipeline(json.dumps({'pipeline': pipe})).execute()
-    if not n or not Path('/tmp/g.tif').exists(): return None, 0
-    out = []
-    for f in 'gdi':
-        with rasterio.open(f'/tmp/{f}.tif') as s: a = s.read(1)
-        out.append(np.where(a == -9999, np.nan, a))
-    return out, n
+    pipe = [{'type': 'readers.ept', 'filename': EPT.format(name), 'threads': 6, 'bounds': f'([{min(xs)},{max(xs)}],[{min(ys)},{max(ys)}])'}, {'type': 'filters.reprojection', 'out_srs': C.CRS}]
+    pl = pdal.Pipeline(json.dumps({'pipeline': pipe})); n = pl.execute()
+    if not n: return None, 0
+    a = pl.arrays[0]; ok = (a['X'] > x - p) & (a['X'] < x + S + p) & (a['Y'] > y - p) & (a['Y'] < y + S + p) & ~np.isin(a['Classification'], (7, 18, 9)); a = a[ok]; gr = a[a['Classification'] == 2]
+    if len(gr) < 1000: return None, 0
+    def one(arr, how, r, dim='Z', win=0):
+        f = '/tmp/one.tif'; Path(f).unlink(missing_ok=True); q = {'type': 'writers.gdal', 'filename': f, 'resolution': .5, 'output_type': how, 'radius': r, 'window_size': win, 'nodata': -9999, 'data_type': 'float32', 'bounds': b, 'dimension': dim, 'override_srs': C.CRS}
+        pdal.Pipeline(json.dumps({'pipeline': [q]}), arrays=[arr]).execute()
+        with rasterio.open(f) as s: v = s.read(1)
+        return np.where(v == -9999, np.nan, v)
+    out = [one(gr, 'idw', .75, win=5), one(a, 'max', .45), one(a[a['ReturnNumber'] == 1], 'mean', .6, 'Intensity', 2)]
+    assert out[0].shape == (NP, NP), out[0].shape
+    return out, len(a)
 def photo(x, y):
     import planetary_computer, pystac_client
     T = from_origin(x, y + S, .5, .5); out = np.zeros((4, NP, NP), 'u1'); have = np.zeros((NP, NP), bool); bb = transform_bounds(C.CRS, 'EPSG:4326', x, y, x + S, y + S); src = []
@@ -76,7 +76,10 @@ for j, (x0, y0, *_) in enumerate(json.loads((C.HERE / 'close_tiles.json').read_t
                 if np.isfinite(got[0]).mean() > .9: break
             break
         except Exception as ex: print('retry', x0, y0, ex, flush=True); time.sleep(10)
-    if got is None: print('no lidar', x0, y0); continue
+    if got is None:
+        print('no lidar', x0, y0, flush=True)
+        if not log: sys.exit(2)                    # nothing worked yet: stop here rather than fail all the way down
+        continue
     g, d, it = got; T = from_origin(x, y + S, .5, .5); off = float(np.floor(np.nanmin(g)) - 2); nm = f'q_{x0}_{y0}'; save(g, off, T, nm + '_g.tif'); save(d, off, T, nm + '_d.tif')
     hi = float(np.nanpercentile(it, 99.5)); Image.fromarray(np.nan_to_num(np.clip(it / hi, 0, 1) * 255).astype('u1')).save(O / (nm + '_i.png')); p, src = photo(x, y)
     Image.fromarray(np.moveaxis(p[:3], 0, -1)).save(O / (nm + '_c.jpg'), quality=95, subsampling=0); Image.fromarray(p[3]).save(O / (nm + '_nir.jpg'), quality=90)
