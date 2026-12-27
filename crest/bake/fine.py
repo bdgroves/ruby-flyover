@@ -25,11 +25,14 @@ def trees(x, y, c, h4):
     if not len(a): return 0
     px, py = a[:, 0] / 10., 2000 - a[:, 1] / 10.; hh = a[:, 2] / 100.; keep = (hh < 32) & (px < 1999.5) & (py < 1999.5); px, py, hh, nd = px[keep], py[keep], hh[keep], a[keep, 3]
     H = core2(); el = np.asarray(H[(T - y - 2000) // 2:(T - y) // 2, (x - L) // 2:(x - L) // 2 + 1000])[(py / 2).astype(int), (px / 2).astype(int)]; cap_h = np.interp(el, [2300, 2700, 2950, 3150, 3300], [24, 20, 14, 7, 3.5]); keep = (hh < cap_h) & ~((nd < 34) & (hh > 6)); px, py, hh, nd, el = px[keep], py[keep], hh[keep], nd[keep], el[keep]
-    rng = np.random.default_rng(x + y); o = rng.permutation(len(px)); px, py, hh, nd, el = px[o], py[o], hh[o], nd[o], el[o]; cap = 34000
+    rng = np.random.default_rng(x + y); o = rng.permutation(len(px)); px, py, hh, nd, el = px[o], py[o], hh[o], nd[o], el[o]; cap = 48000
     if len(px) > cap: k = np.argsort(-hh[:len(px)])[:cap]; k = rng.permutation(k); px, py, hh, nd, el = px[k], py[k], hh[k], nd[k], el[k]
-    s = c.shape[0] / 2000; dk = cv2.erode(c, np.ones((3, 3), 'u1')); b = cv2.GaussianBlur(dk, (0, 0), .8); col = b[np.clip((py * s).astype(int), 0, c.shape[0] - 1), np.clip((px * s).astype(int), 0, c.shape[0] - 1)].astype('f4'); lum = col.mean(1); col = col * (np.clip(66 / np.maximum(lum, 14), .55, 1.8))[:, None]; j = rng.random(len(px))[:, None]; col = np.clip(col * .45 + np.where(el[:, None] > 2780, [62, 74, 48], [66, 86, 46]) * .55 * (.80 + .45 * j), 0, 255)
-    g = golds(x, y, px, py) * (el < 2780); kind = np.where(g > .5, .5 + .49 * rng.random(len(px)), .49 * rng.random(len(px)))
-    r, gr, bl = col.astype('u2').T; q = ((r >> 3) << 11) | ((gr >> 2) << 5) | (bl >> 3); rec = np.zeros(len(px), dtype=[('x', '<u2'), ('z', '<u2'), ('h', 'u1'), ('k', 'u1'), ('c', '<u2')]); rec['x'] = np.clip(px / 2000 * 65535, 0, 65535); rec['z'] = np.clip(py / 2000 * 65535, 0, 65535); rec['h'] = np.clip(hh * 5, 0, 255); rec['k'] = (kind * 255).astype('u1'); rec['c'] = q; rec.tofile(SITE + f'f/{name(x, y)}-t.bin'); return len(px)
+    s = c.shape[0] / 2000; dk = cv2.erode(c, np.ones((3, 3), 'u1')); b = cv2.GaussianBlur(dk, (0, 0), .8); col = b[np.clip((py * s).astype(int), 0, c.shape[0] - 1), np.clip((px * s).astype(int), 0, c.shape[0] - 1)].astype('f4'); lum = col.mean(1); col = np.clip(col * (np.clip(66 / np.maximum(lum, 14), .55, 1.8))[:, None], 0, 255)
+    # ground under the trunk, from the 1 m lidar; and which tree to stand there
+    z = fillnan(load(G + f'n_{x}_{y}_h.tif')[0]); zb = cv2.GaussianBlur(z, (0, 0), .8)[np.clip(py.astype(int), 0, 1999), np.clip(px.astype(int), 0, 1999)]
+    leafy = (golds(x, y, px, py) > .5) & (el < 2780); u = rng.random(len(px)); low = (hh < 2.7) | ((el > 2930) & (hh < 4.2)); pick = lambda p: np.searchsorted(np.cumsum(p), u * .9999)
+    var = np.where(leafy, 6 + (u > .55), np.where(low, np.where(u < .72, 3, 1), np.where(el > 2750, pick([.30, .42, .18, .03, .07]), pick([.26, .18, .32, .02, .22])))).astype('u1')
+    r, gr, bl = col.astype('u2').T; q = ((r >> 3) << 11) | ((gr >> 2) << 5) | (bl >> 3); rec = np.zeros(len(px), dtype=[('x', '<u2'), ('z', '<u2'), ('y', '<u2'), ('h', 'u1'), ('v', 'u1'), ('c', '<u2'), ('r', 'u1'), ('w', 'u1')]); rec['x'] = np.clip(px / 2000 * 65535, 0, 65535); rec['z'] = np.clip(py / 2000 * 65535, 0, 65535); rec['y'] = np.clip((zb - 1500) / .04, 0, 65535); rec['h'] = np.clip(hh * 5, 0, 255); rec['v'] = var; rec['c'] = q; rec['r'] = rng.integers(0, 256, len(px)); rec['w'] = rng.integers(0, 256, len(px)); rec.tofile(SITE + f'f/{name(x, y)}-t.bin'); return len(px)
 GOLD = None
 def golds(x, y, px, py):                         # leafy trees are the ones that turn: satellite red over green, October against August
     global GOLD
