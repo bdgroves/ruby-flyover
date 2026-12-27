@@ -6,11 +6,12 @@ name: Crest data
 #   trees    tree tops found in the lidar point cloud                     -> crest-trees
 #   close    half-meter ground and photos where the camera flies low      -> crest-close
 #   stone    scanned rock, grass and trees from Poly Haven (CC0)          -> crest-stone
+#   models   Blender files of the scanned trees                           -> crest-models
 on:
   workflow_dispatch:
     inputs:
       what:
-        description: "vectors, ground, trees, late (aspen gold and winter snow), close or stone"
+        description: "vectors, ground, trees, late (aspen gold and winter snow), close, stone or models"
         default: "vectors"
 
 permissions:
@@ -169,3 +170,21 @@ jobs:
           git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
           git add -A && git commit -q -m "crest stone (run ${GITHUB_RUN_ID})"
           git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-stone
+
+  models:
+    if: ${{ inputs.what == 'models' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: mkdir -p out && pip install -q requests && python -u crest/models.py fir_tree_01 pine_tree_01 fir_sapling_medium pine_sapling_medium tree_small_02 | tee out/models.log
+        shell: bash
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p /tmp/f && cp -r out/* /tmp/f && cd /tmp/f && du -sh . && git init -q -b crest-models && git config core.compression 0
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest models (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-models
