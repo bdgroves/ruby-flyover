@@ -19,5 +19,6 @@ og = f'''<link rel="canonical" href="{URL}">
 <meta name="twitter:image" content="{URL}og-1.jpg">
 '''
 assert s.count('<meta name="theme-color"') == 1; s = s.replace('<meta name="theme-color"', og + '<meta name="theme-color"')
+import hashlib; v = hashlib.sha1((B / 'app.js').read_bytes()).hexdigest()[:8]; assert s.count('src="app.js"') == 1; s = s.replace('src="app.js"', f'src="app.js?v={v}"')   # so nobody keeps an old copy
 an = """<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->\n"""
 assert s.count('</body>') == 1; s = s.replace('</body>', an + '</body>'); (B / 'index.html').write_text(s, encoding='utf-8'); (B / '.nojekyll').write_text(''); print('site copy', sum(f.stat().st_size for f in B.rglob('*') if f.is_file() and '.git' not in f.parts) // 1048576, 'MiB')
