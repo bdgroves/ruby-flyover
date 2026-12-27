@@ -1,0 +1,36 @@
+name: Crest data
+
+# Everything the whole-crest live flight is baked from, pushed to side branches:
+#   vectors  trail, lakes, creeks, peaks, roads, list of 1 m lidar tiles  -> crest-vectors
+#   ground   heights and photos in 10 km strips                           -> crest-ground
+#   trees    tree tops found in the lidar point cloud                     -> crest-trees
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "vectors, ground or trees"
+        default: "vectors"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  vectors:
+    if: ${{ inputs.what == 'vectors' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: mkdir -p out && pip install -q requests && python -u crest/vectors.py | tee out/vectors.log
+        shell: bash
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p /tmp/f && cd /tmp/f && git init -q -b crest-vectors
+          cp -r "$GITHUB_WORKSPACE"/out/* .
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest vectors (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-vectors
