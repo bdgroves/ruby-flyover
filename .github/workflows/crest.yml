@@ -34,3 +34,69 @@ jobs:
           git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
           git add -A && git commit -q -m "crest vectors (run ${GITHUB_RUN_ID})"
           git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-vectors
+
+  tiles:
+    if: ${{ inputs.what == 'ground' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ["core 0", "core 1", "core 2", "core 3", "core 4", "near 0 6", "near 1 6", "near 2 6", "near 3 6", "near 4 6", "near 5 6", "wide", "seasons"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q rasterio numpy requests pillow shapely pystac-client planetary-computer
+      - run: python -u crest/ground.py ${{ matrix.job }} | tee "log.txt" && mkdir -p out && cp log.txt "out/log_$(echo ${{ matrix.job }} | tr ' ' '_').txt"
+        shell: bash
+      - id: n
+        run: echo "n=$(echo ${{ matrix.job }} | tr ' ' '_')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: "ground-${{ steps.n.outputs.n }}", path: out/, retention-days: 14, compression-level: 0}
+
+  ground:
+    needs: tiles
+    if: ${{ inputs.what == 'ground' && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "ground-*", merge-multiple: true, path: /tmp/f}
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          cd /tmp/f && du -sh . && ls -la && git init -q -b crest-ground && git config core.compression 0
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest ground (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-ground
+
+  shards:
+    if: ${{ inputs.what == 'trees' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: prefix-dev/setup-pixi@v0.9.0
+        with: {cache: false, locked: false}
+      - run: pixi run python -u crest/trees.py ${{ matrix.shard }} 10
+      - uses: actions/upload-artifact@v4
+        with: {name: "trees-${{ matrix.shard }}", path: out/, retention-days: 14}
+
+  trees:
+    needs: shards
+    if: ${{ inputs.what == 'trees' && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "trees-*", merge-multiple: true, path: /tmp/f}
+      - name: Publish
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          cd /tmp/f && du -sh . && git init -q -b crest-trees
+          git config user.name "ruby-flyover bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "crest trees (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" crest-trees
