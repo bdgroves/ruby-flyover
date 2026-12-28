@@ -1,0 +1,22 @@
+name: Iceland 2017
+on:
+  push: {branches: [iceland-work]}
+permissions: {contents: write}
+concurrency: {group: iceland, cancel-in-progress: true}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy cdflib rasterio scipy pillow requests netCDF4 pyproj
+      - run: python -u iceland/$(cat iceland/run.txt) 2>&1 | tee log.txt
+      - if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p out && cp log.txt out/ && cd out && git init -q -b iceland-data && git config core.compression 0
+          git config user.name "iceland bot" && git config user.email "actions@github.com"
+          git add -A && git commit -q -m "iceland data (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" iceland-data
