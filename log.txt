@@ -1,0 +1,82 @@
+a 4sec/sm ['rbsp-a_magnetometer_4sec-sm_emfisis-l3_20170301_v1.7.3.cdf', 'rbsp-a_magnetometer_4sec-sm_emfisis-l3_20170302_v1.7.3.cdf']
+['Epoch', 'Epoch_centered', 'Mag', 'Magnitude', 'delta', 'lambda', 'range_flag', 'partition', 'MET', 'calState', 'magInvalid', 'magFill', 'rms', 'coordinates', 'Mag_LABL_1', 'coordinates_LABL_1']
+['Epoch', 'BuSamples', 'BvSamples', 'BwSamples', 'EuSamples', 'EvSamples', 'EwSamples', 'LWEzGainW', 'LWExEyGainUV', 'SCMGain', 'SPTT', 'timeOffsets', 'fftSize', 'BuSpec', 'BvSpec', 'BwSpec', 'EuSpec', 'EvSpec', 'EwSpec', 'MET', 'APID', 'BCalibrationCoef', 'ECalibrationCoef', 'CalibrationCoef_LABL', 'CalFrequencies', 'chorusQF']
+   Epoch CDF_TIME_TT2000 [] 5
+   BuSamples CDF_REAL4 [208896] 5
+   BvSamples CDF_REAL4 [208896] 5
+   BwSamples CDF_REAL4 [208896] 5
+   EuSamples CDF_REAL4 [208896] 5
+   EvSamples CDF_REAL4 [208896] 5
+   EwSamples CDF_REAL4 [208896] 5
+   LWEzGainW CDF_BYTE [] 5
+   LWExEyGainUV CDF_BYTE [] 5
+   SCMGain CDF_BYTE [] 5
+   SPTT CDF_TIME_TT2000 [] 5
+   timeOffsets CDF_REAL8 [208896] 0
+   fftSize CDF_INT4 [] 0
+   BuSpec CDF_FLOAT [16384] -1
+   BvSpec CDF_FLOAT [16384] -1
+   BwSpec CDF_FLOAT [16384] -1
+   EuSpec CDF_FLOAT [16384] -1
+   EvSpec CDF_FLOAT [16384] -1
+   EwSpec CDF_FLOAT [16384] -1
+   MET CDF_REAL8 [] 5
+   APID CDF_UINT2 [] 5
+   BCalibrationCoef CDF_REAL4 [2] 5599
+   ECalibrationCoef CDF_REAL4 [2] 5599
+   CalibrationCoef_LABL CDF_CHAR [2] 0
+   CalFrequencies CDF_REAL4 [] 5599
+   chorusQF CDF_UINT2 [] 5
+a 20170301t18 6 (3, 6, 208896) comp 1 gaps [   6.      6.      6.   2838.01] level [0.0036 0.0037 0.0371]
+a 20170301t19 4 (3, 4, 208896) comp 1 gaps [ 6. 30.  6.] level [0.0312 0.0317 0.0329]
+a 20170301t20 12 (3, 12, 208896) comp 2 gaps [  6.   6.   6. 174.] level [0.1682 0.2061 0.2503]
+a 20170301t21 20 (3, 20, 208896) comp 1 gaps [  6.  42.   6. 942.] level [0.0036 0.0158 0.0263]
+a 20170301t22 24 (3, 24, 208896) comp 1 gaps [  6.  42.   6. 498.] level [0.0036 0.0042 0.1819]
+a 20170301t23 24 (3, 24, 208896) comp 1 gaps [  6.   6.   6. 714.] level [0.0036 0.0087 0.134 ]
+a 20170302t00 24 (3, 24, 208896) comp 2 gaps [  6.  18.   6. 450.] level [0.2254 0.5515 0.816 ]
+a 20170302t01 24 (3, 24, 208896) comp 0 gaps [  6. 270.   6. 318.] level [0.0036 0.0345 0.2509]
+a 20170302t02 22 (3, 22, 208896) comp 1 gaps [  6.   6.   6. 414.] level [0.0061 0.0384 0.1051]
+a 20170302t03 12 (3, 12, 208896) comp 0 gaps [  6. 258.   6.  30.] level [0.0077 0.0927 0.2483]
+a 20170302t05 12 (3, 12, 208896) comp 0 gaps [ 6. 18.  6.  6.] level [0.1397 0.2558 0.3968]
+a 20170302t06 20 (3, 20, 208896) comp 0 gaps [  6.   6.   6. 558.] level [0.0037 0.0062 0.1364]
+b 4sec/sm ['rbsp-b_magnetometer_4sec-sm_emfisis-l3_20170301_v1.7.2.cdf', 'rbsp-b_magnetometer_4sec-sm_emfisis-l3_20170302_v1.7.2.cdf']
+['Epoch', 'Epoch_centered', 'Mag', 'Magnitude', 'delta', 'lambda', 'range_flag', 'partition', 'MET', 'calState', 'magInvalid', 'magFill', 'rms', 'coordinates', 'Mag_LABL_1', 'coordinates_LABL_1']
+['Epoch', 'BuSamples', 'BvSamples', 'BwSamples', 'EuSamples', 'EvSamples', 'EwSamples', 'LWEzGainW', 'LWExEyGainUV', 'SCMGain', 'SPTT', 'timeOffsets', 'fftSize', 'BuSpec', 'BvSpec', 'BwSpec', 'EuSpec', 'EvSpec', 'EwSpec', 'MET', 'APID', 'BCalibrationCoef', 'ECalibrationCoef', 'CalibrationCoef_LABL', 'CalFrequencies', 'chorusQF']
+   Epoch CDF_TIME_TT2000 [] 3
+   BuSamples CDF_REAL4 [208896] 3
+   BvSamples CDF_REAL4 [208896] 3
+   BwSamples CDF_REAL4 [208896] 3
+   EuSamples CDF_REAL4 [208896] 3
+   EvSamples CDF_REAL4 [208896] 3
+   EwSamples CDF_REAL4 [208896] 3
+   LWEzGainW CDF_BYTE [] 3
+   LWExEyGainUV CDF_BYTE [] 3
+   SCMGain CDF_BYTE [] 3
+   SPTT CDF_TIME_TT2000 [] 3
+   timeOffsets CDF_REAL8 [208896] 0
+   fftSize CDF_INT4 [] 0
+   BuSpec CDF_FLOAT [16384] -1
+   BvSpec CDF_FLOAT [16384] -1
+   BwSpec CDF_FLOAT [16384] -1
+   EuSpec CDF_FLOAT [16384] -1
+   EvSpec CDF_FLOAT [16384] -1
+   EwSpec CDF_FLOAT [16384] -1
+   MET CDF_REAL8 [] 3
+   APID CDF_UINT2 [] 3
+   BCalibrationCoef CDF_REAL4 [2] 5599
+   ECalibrationCoef CDF_REAL4 [2] 5599
+   CalibrationCoef_LABL CDF_CHAR [2] 0
+   CalFrequencies CDF_REAL4 [] 5599
+   chorusQF CDF_UINT2 [] 3
+b 20170301t18 4 (3, 4, 208896) comp 0 gaps [ 6. 18.  6.] level [0.0029 0.003  0.003 ]
+b 20170301t19 6 (3, 6, 208896) comp 0 gaps [  6. 102.   6.   6.] level [0.0364 0.04   0.0505]
+b 20170301t20 12 (3, 12, 208896) comp 2 gaps [6. 6. 6. 6.] level [0.1854 0.3135 0.4596]
+b 20170301t21 20 (3, 20, 208896) comp 2 gaps [  6. 126.   6. 414.] level [0.0039 0.0121 0.0268]
+b 20170301t22 24 (3, 24, 208896) comp 2 gaps [  6.  78.   6. 522.] level [0.0029 0.0039 0.1259]
+b 20170301t23 22 (3, 22, 208896) comp 0 gaps [  6. 210.   6. 294.] level [0.0028 0.0029 0.0469]
+b 20170302t00 26 (3, 26, 208896) comp 2 gaps [  6.  66.   6. 186.] level [0.003  0.0591 0.2495]
+b 20170302t01 24 (3, 24, 208896) comp 2 gaps [  6. 426.   6. 162.] level [0.0028 0.0028 0.0059]
+b 20170302t02 24 (3, 24, 208896) comp 2 gaps [  6.   6.   6. 546.] level [0.0061 0.044  0.104 ]
+b 20170302t03 10 (3, 10, 208896) comp 0 gaps [   6.   54.    6. 2058.] level [0.0044 0.0842 0.0918]
+b 20170302t05 12 (3, 12, 208896) comp 0 gaps [  6. 198.   6.   6.] level [0.2013 0.2228 0.2789]
+b 20170302t06 20 (3, 20, 208896) comp 2 gaps [  6.  66.   6. 522.] level [0.0038 0.104  0.2268]
